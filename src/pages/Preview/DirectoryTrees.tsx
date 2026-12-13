@@ -1,21 +1,22 @@
 import React, { useMemo } from 'react';
 import { useSelector } from 'react-redux';
-import Menu, { MenuItemProps } from '@uiw/react-menu';
+import Menu from '@uiw/react-menu';
+import Icon from '@uiw/react-icon';
 import Tag from '@uiw/react-tag';
 import Loader from '@uiw/react-loader';
 import { NavLink, useLocation } from 'react-router-dom';
 import { RootState } from '../../models';
 import { Files } from '../../models/global';
 import styles from './DirectoryTrees.module.less';
-import { ReactComponent as Markdown } from './icons/markdown.svg';
-import { ReactComponent as TypeScript } from './icons/typescript.svg';
-import { ReactComponent as CSS } from './icons/css3.svg';
-import { ReactComponent as JavaScript } from './icons/javascript.svg';
-import { ReactComponent as Json } from './icons/json.svg';
-import { ReactComponent as JavaScriptMap } from './icons/javascript.map.svg';
-import { ReactComponent as ReactSVG } from './icons/react.svg';
-import { ReactComponent as License } from './icons/license.svg';
-import { ReactComponent as Html } from './icons/html5.svg';
+import markdownIcon from './icons/markdown.svg';
+import typescriptIcon from './icons/typescript.svg';
+import cssIcon from './icons/css3.svg';
+import javascriptIcon from './icons/javascript.svg';
+import jsonIcon from './icons/json.svg';
+import javascriptMapIcon from './icons/javascript.map.svg';
+import reactIcon from './icons/react.svg';
+import licenseIcon from './icons/license.svg';
+import htmlIcon from './icons/html5.svg';
 
 const prettyBytes = (num: number, precision = 3, addSpace = true) => {
   const UNITS = ['B', 'KB', 'MB', 'GB', 'TB', 'PB', 'EB', 'ZB', 'YB'];
@@ -25,48 +26,47 @@ const prettyBytes = (num: number, precision = 3, addSpace = true) => {
   return (num < 0 ? '-' : '') + n + (addSpace ? ' ' : '') + UNITS[exponent];
 };
 
-function getFileIcon(filepath: string) {
-  const iconName = filepath.toLocaleLowerCase();
-  // @uiw/react-icon only draws string names; React SVG nodes must be rendered in `text`.
-  if (/\.md$/.test(iconName)) return <Markdown />;
-  if (/\.(ts|tsx)$/.test(iconName)) return <TypeScript />;
-  if (/license$/.test(iconName)) return <License />;
-  if (/\.(css|styl|less)$/.test(iconName)) return <CSS />;
-  if (/\.json$/.test(iconName)) return <Json />;
-  if (/\.js\.map$/.test(iconName)) return <JavaScriptMap />;
-  if (/\.(js|mjs)$/.test(iconName)) return <JavaScript />;
-  if (/\.jsx$/.test(iconName)) return <ReactSVG />;
-  if (/\.(html|htm)$/.test(iconName)) return <Html />;
-  return 'file-text';
+const FILE_ICONS: { test: RegExp; src: string }[] = [
+  { test: /\.js\.map$/i, src: javascriptMapIcon },
+  { test: /\.(js|mjs)$/i, src: javascriptIcon },
+  { test: /\.jsx$/i, src: reactIcon },
+  { test: /\.(ts|tsx)$/i, src: typescriptIcon },
+  { test: /\.json$/i, src: jsonIcon },
+  { test: /\.md$/i, src: markdownIcon },
+  { test: /license$/i, src: licenseIcon },
+  { test: /\.(css|styl|less)$/i, src: cssIcon },
+  { test: /\.(html|htm)$/i, src: htmlIcon },
+];
+
+function FileTypeIcon({ filename }: { filename: string }) {
+  const src = FILE_ICONS.find((item) => item.test.test(filename.toLocaleLowerCase()))?.src as unknown;
+  if (typeof src === 'string' && src) {
+    return <img src={src} alt="" className={styles.fileIcon} />;
+  }
+  if (typeof src === 'function') {
+    const Glyph = src as React.ComponentType<React.SVGProps<SVGSVGElement>>;
+    return <Glyph className={styles.fileIcon} />;
+  }
+  return <Icon type="file-text" />;
 }
 
 function MeunItemView(props: { path?: string; filepath?: string; size?: number } = {}) {
-  const fileIcon = getFileIcon(props.filepath || '');
-  const namedIcon = typeof fileIcon === 'string' ? fileIcon : undefined;
-  const customIcon = typeof fileIcon === 'string' ? null : fileIcon;
-  const menuProps: MenuItemProps<any> = {};
-  if (namedIcon) {
-    menuProps.icon = namedIcon;
-  }
-
+  const filename = (props.filepath || '').replace(/^\//, '');
   return useMemo(
     () => (
-      <Menu.Item
-        tagName={NavLink}
-        title={props.filepath}
-        // @ts-ignore
-        to={`/pkg/${props.path}`}
-        addonAfter={
+      <li>
+        <NavLink
+          to={`/pkg/${props.path}`}
+          title={props.filepath}
+          className={({ isActive }) => ['w-menu-item', isActive ? 'active' : null].filter(Boolean).join(' ')}
+        >
+          <span className={`w-icon w-icon-middle w-menu-item-icon ${styles.fileIconWrap}`}>
+            <FileTypeIcon filename={filename} />
+          </span>
+          <div className="w-menu-item-text w-menu-item-multiline">{filename}</div>
           <Tag color="#e0e0e0" title={(props.size && prettyBytes(props.size)) || ''} className={styles.tags} />
-        }
-        {...menuProps}
-        text={
-          <>
-            {customIcon ? <span className={styles.fileIcon}>{customIcon}</span> : null}
-            {props.filepath!.replace(/^\//, '')}
-          </>
-        }
-      />
+        </NavLink>
+      </li>
     ),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [props.path, props.size, props.filepath],
