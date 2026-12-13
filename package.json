@@ -1,6 +1,6 @@
 {
   "name": "npm-unpkg",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "description": "A web application to view npm package files, Based on unpkg.",
   "funding": "https://jaywcjlove.github.io/#/sponsor",
   "private": true,
