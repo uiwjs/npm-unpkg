@@ -8,15 +8,15 @@ import { NavLink, useLocation } from 'react-router-dom';
 import { RootState } from '../../models';
 import { Files } from '../../models/global';
 import styles from './DirectoryTrees.module.less';
-import markdownIcon from './icons/markdown.svg';
-import typescriptIcon from './icons/typescript.svg';
-import cssIcon from './icons/css3.svg';
-import javascriptIcon from './icons/javascript.svg';
-import jsonIcon from './icons/json.svg';
-import javascriptMapIcon from './icons/javascript.map.svg';
-import reactIcon from './icons/react.svg';
-import licenseIcon from './icons/license.svg';
-import htmlIcon from './icons/html5.svg';
+import { ReactComponent as MarkdownIcon } from './icons/markdown.svg';
+import { ReactComponent as TypescriptIcon } from './icons/typescript.svg';
+import { ReactComponent as CssIcon } from './icons/css3.svg';
+import { ReactComponent as JavascriptIcon } from './icons/javascript.svg';
+import { ReactComponent as JsonIcon } from './icons/json.svg';
+import { ReactComponent as JavascriptMapIcon } from './icons/javascript.map.svg';
+import { ReactComponent as ReactIcon } from './icons/react.svg';
+import { ReactComponent as LicenseIcon } from './icons/license.svg';
+import { ReactComponent as HtmlIcon } from './icons/html5.svg';
 
 const prettyBytes = (num: number, precision = 3, addSpace = true) => {
   const UNITS = ['B', 'KB', 'MB', 'GB', 'TB', 'PB', 'EB', 'ZB', 'YB'];
@@ -26,25 +26,23 @@ const prettyBytes = (num: number, precision = 3, addSpace = true) => {
   return (num < 0 ? '-' : '') + n + (addSpace ? ' ' : '') + UNITS[exponent];
 };
 
-const FILE_ICONS: { test: RegExp; src: string }[] = [
-  { test: /\.js\.map$/i, src: javascriptMapIcon },
-  { test: /\.(js|mjs)$/i, src: javascriptIcon },
-  { test: /\.jsx$/i, src: reactIcon },
-  { test: /\.(ts|tsx)$/i, src: typescriptIcon },
-  { test: /\.json$/i, src: jsonIcon },
-  { test: /\.md$/i, src: markdownIcon },
-  { test: /license$/i, src: licenseIcon },
-  { test: /\.(css|styl|less)$/i, src: cssIcon },
-  { test: /\.(html|htm)$/i, src: htmlIcon },
+type FileGlyph = React.FunctionComponent<React.SVGProps<SVGSVGElement>>;
+
+const FILE_ICONS: { test: RegExp; Icon: FileGlyph }[] = [
+  { test: /\.js\.map$/i, Icon: JavascriptMapIcon },
+  { test: /\.(js|mjs)$/i, Icon: JavascriptIcon },
+  { test: /\.jsx$/i, Icon: ReactIcon },
+  { test: /\.(ts|tsx)$/i, Icon: TypescriptIcon },
+  { test: /\.json$/i, Icon: JsonIcon },
+  { test: /\.md$/i, Icon: MarkdownIcon },
+  { test: /license$/i, Icon: LicenseIcon },
+  { test: /\.(css|styl|less)$/i, Icon: CssIcon },
+  { test: /\.(html|htm)$/i, Icon: HtmlIcon },
 ];
 
 function FileTypeIcon({ filename }: { filename: string }) {
-  const src = FILE_ICONS.find((item) => item.test.test(filename.toLocaleLowerCase()))?.src as unknown;
-  if (typeof src === 'string' && src) {
-    return <img src={src} alt="" className={styles.fileIcon} />;
-  }
-  if (typeof src === 'function') {
-    const Glyph = src as React.ComponentType<React.SVGProps<SVGSVGElement>>;
+  const Glyph = FILE_ICONS.find((item) => item.test.test(filename.toLocaleLowerCase()))?.Icon;
+  if (Glyph) {
     return <Glyph className={styles.fileIcon} />;
   }
   return <Icon type="file-text" />;
