@@ -1,7 +1,7 @@
 import { createModel } from '@rematch/core';
 import { RootModel } from './';
 import { getDirectoryTrees, getFileContent } from '../servers/unpkg';
-import { dataFilesSort } from '../utils/utils';
+import { dataFilesSort, toNestedFiles } from '../utils/utils';
 
 export interface Files {
   path: string;
@@ -99,7 +99,7 @@ export const global = createModel<RootModel>()({
       async getDirectoryTrees(_, state): Promise<any> {
         const data: Files = await getDirectoryTrees(state.global.pkgname!);
         if (data && data.files) {
-          const dataSort = dataFilesSort(data.files);
+          const dataSort = dataFilesSort(toNestedFiles(data.files));
           global.update({ files: dataSort });
         } else {
           global.update({ files: [] });
