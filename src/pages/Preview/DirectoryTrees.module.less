@@ -7,3 +7,21 @@
   align-self: center;
   margin-right: -6px !important;
 }
+
+.fileIcon {
+  display: inline-flex;
+  width: 1em;
+  height: 1em;
+  margin-right: 7px;
+  vertical-align: -0.125em;
+  svg {
+    width: 1em;
+    height: 1em;
+    display: block;
+    fill: currentColor;
+  }
+}
+
+:global(.w-menu-item-icon:empty) {
+  display: none;
+}

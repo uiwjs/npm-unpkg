@@ -15,6 +15,7 @@ import { ReactComponent as Json } from './icons/json.svg';
 import { ReactComponent as JavaScriptMap } from './icons/javascript.map.svg';
 import { ReactComponent as ReactSVG } from './icons/react.svg';
 import { ReactComponent as License } from './icons/license.svg';
+import { ReactComponent as Html } from './icons/html5.svg';
 
 const prettyBytes = (num: number, precision = 3, addSpace = true) => {
   const UNITS = ['B', 'KB', 'MB', 'GB', 'TB', 'PB', 'EB', 'ZB', 'YB'];
@@ -24,27 +25,28 @@ const prettyBytes = (num: number, precision = 3, addSpace = true) => {
   return (num < 0 ? '-' : '') + n + (addSpace ? ' ' : '') + UNITS[exponent];
 };
 
+function getFileIcon(filepath: string) {
+  const iconName = filepath.toLocaleLowerCase();
+  // @uiw/react-icon only draws string names; React SVG nodes must be rendered in `text`.
+  if (/\.md$/.test(iconName)) return <Markdown />;
+  if (/\.(ts|tsx)$/.test(iconName)) return <TypeScript />;
+  if (/license$/.test(iconName)) return <License />;
+  if (/\.(css|styl|less)$/.test(iconName)) return <CSS />;
+  if (/\.json$/.test(iconName)) return <Json />;
+  if (/\.js\.map$/.test(iconName)) return <JavaScriptMap />;
+  if (/\.(js|mjs)$/.test(iconName)) return <JavaScript />;
+  if (/\.jsx$/.test(iconName)) return <ReactSVG />;
+  if (/\.(html|htm)$/.test(iconName)) return <Html />;
+  return 'file-text';
+}
+
 function MeunItemView(props: { path?: string; filepath?: string; size?: number } = {}) {
+  const fileIcon = getFileIcon(props.filepath || '');
+  const namedIcon = typeof fileIcon === 'string' ? fileIcon : undefined;
+  const customIcon = typeof fileIcon === 'string' ? null : fileIcon;
   const menuProps: MenuItemProps<any> = {};
-  const iconName = (props.filepath || '').toLocaleLowerCase();
-  if (/.md$/.test(iconName)) {
-    menuProps.icon = <Markdown />;
-  } else if (/.(ts|tsx)$/.test(iconName)) {
-    menuProps.icon = <TypeScript />;
-  } else if (/license$/.test(iconName)) {
-    menuProps.icon = <License />;
-  } else if (/.(css|styl|less)$/.test(iconName)) {
-    menuProps.icon = <CSS />;
-  } else if (/.(json)$/.test(iconName)) {
-    menuProps.icon = <Json />;
-  } else if (/.(js\.map)$/.test(iconName)) {
-    menuProps.icon = <JavaScriptMap />;
-  } else if (/.(js|mjs)$/.test(iconName)) {
-    menuProps.icon = <JavaScript />;
-  } else if (/.(jsx)$/.test(iconName)) {
-    menuProps.icon = <ReactSVG />;
-  } else {
-    menuProps.icon = 'file-text';
+  if (namedIcon) {
+    menuProps.icon = namedIcon;
   }
 
   return useMemo(
@@ -58,7 +60,12 @@ function MeunItemView(props: { path?: string; filepath?: string; size?: number }
           <Tag color="#e0e0e0" title={(props.size && prettyBytes(props.size)) || ''} className={styles.tags} />
         }
         {...menuProps}
-        text={props.filepath!.replace(/^\//, '')}
+        text={
+          <>
+            {customIcon ? <span className={styles.fileIcon}>{customIcon}</span> : null}
+            {props.filepath!.replace(/^\//, '')}
+          </>
+        }
       />
     ),
     // eslint-disable-next-line react-hooks/exhaustive-deps
